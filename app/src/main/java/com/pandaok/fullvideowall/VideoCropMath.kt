@@ -4,6 +4,21 @@ import kotlin.math.pow
 
 data class CropScale(val scaleX: Float, val scaleY: Float)
 
+data class VideoTransform(
+    val zoom: Float = 1f,
+    val stretchX: Float = 1f,
+    val stretchY: Float = 1f,
+    val offsetX: Float = 0f,
+    val offsetY: Float = 0f
+)
+
+data class RenderTransform(
+    val scaleX: Float,
+    val scaleY: Float,
+    val offsetX: Float,
+    val offsetY: Float
+)
+
 data class TransitionState(
     val zoom: Float,
     val brightness: Float,
@@ -38,12 +53,31 @@ object VideoCropMath {
         }
     }
 
+    fun computeRenderTransform(
+        videoWidth: Int,
+        videoHeight: Int,
+        surfaceWidth: Int,
+        surfaceHeight: Int,
+        user: VideoTransform = VideoTransform(),
+        effectZoom: Float = 1f
+    ): RenderTransform {
+        val base = computeCenterCrop(videoWidth, videoHeight, surfaceWidth, surfaceHeight)
+        val zoom = user.zoom.coerceIn(0.5f, 2.5f)
+        val sx = user.stretchX.coerceIn(0.5f, 2.0f)
+        val sy = user.stretchY.coerceIn(0.5f, 2.0f)
+        return RenderTransform(
+            scaleX = base.scaleX * zoom * sx * effectZoom,
+            scaleY = base.scaleY * zoom * sy * effectZoom,
+            offsetX = user.offsetX.coerceIn(-1f, 1f),
+            offsetY = user.offsetY.coerceIn(-1f, 1f)
+        )
+    }
+
     fun evaluateTransition(kind: TransitionKind?, elapsedMs: Long): TransitionState {
         if (kind == null || elapsedMs >= kind.durationMs) {
             return TransitionState(zoom = 1f, brightness = 1f, active = false)
         }
         val t = (elapsedMs.coerceAtLeast(0L).toFloat() / kind.durationMs.toFloat()).coerceIn(0f, 1f)
-        // Cubic ease-out for smooth One UI-like deceleration
         val eased = 1f - (1f - t).pow(3)
         val zoom = kind.startZoom + (1f - kind.startZoom) * eased
         val brightness = kind.startBrightness + (1f - kind.startBrightness) * eased

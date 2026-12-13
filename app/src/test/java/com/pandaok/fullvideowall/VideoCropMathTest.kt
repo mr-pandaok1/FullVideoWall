@@ -39,6 +39,28 @@ class VideoCropMathTest {
     }
 
     @Test
+    fun renderTransform_appliesZoomStretchAndClampsOffsets() {
+        val rt = VideoCropMath.computeRenderTransform(
+            videoWidth = 1080,
+            videoHeight = 1920,
+            surfaceWidth = 1080,
+            surfaceHeight = 1920,
+            user = VideoTransform(
+                zoom = 1.5f,
+                stretchX = 1.2f,
+                stretchY = 0.8f,
+                offsetX = 1.5f,
+                offsetY = -0.35f
+            ),
+            effectZoom = 1.1f
+        )
+        assertEquals(1.5f * 1.2f * 1.1f, rt.scaleX, 0.0001f)
+        assertEquals(1.5f * 0.8f * 1.1f, rt.scaleY, 0.0001f)
+        assertEquals(1f, rt.offsetX, 0.0001f)
+        assertEquals(-0.35f, rt.offsetY, 0.0001f)
+    }
+
+    @Test
     fun wakeTransition_easesFromDarkZoomedToNormal() {
         val start = VideoCropMath.evaluateTransition(TransitionKind.WAKE, 0L)
         assertTrue(start.active)

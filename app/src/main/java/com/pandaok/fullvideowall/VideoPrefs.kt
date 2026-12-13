@@ -12,6 +12,7 @@ object VideoPrefs {
     const val KEY_PORTRAIT_NAME = "portrait_name"
     const val KEY_LANDSCAPE_NAME = "landscape_name"
     const val KEY_CONFIG_VERSION = "config_version"
+    const val KEY_TRANSFORM_VERSION = "transform_version"
 
     private const val PORTRAIT_FILE = "portrait_video.mp4"
     private const val LANDSCAPE_FILE = "landscape_video.mp4"
@@ -40,8 +41,36 @@ object VideoPrefs {
     fun setEffectsEnabled(context: Context, enabled: Boolean) {
         prefs(context).edit()
             .putBoolean(KEY_EFFECTS_ENABLED, enabled)
-            .putLong(KEY_CONFIG_VERSION, System.currentTimeMillis())
+            .putLong(KEY_TRANSFORM_VERSION, System.currentTimeMillis())
             .apply()
+    }
+
+    fun getTransform(context: Context, isLandscape: Boolean): VideoTransform {
+        val p = prefs(context)
+        val prefix = if (isLandscape) "land_" else "port_"
+        return VideoTransform(
+            zoom = p.getFloat("${prefix}zoom", 1f),
+            stretchX = p.getFloat("${prefix}stretch_x", 1f),
+            stretchY = p.getFloat("${prefix}stretch_y", 1f),
+            offsetX = p.getFloat("${prefix}offset_x", 0f),
+            offsetY = p.getFloat("${prefix}offset_y", 0f)
+        )
+    }
+
+    fun saveTransform(context: Context, isLandscape: Boolean, transform: VideoTransform) {
+        val prefix = if (isLandscape) "land_" else "port_"
+        prefs(context).edit()
+            .putFloat("${prefix}zoom", transform.zoom.coerceIn(0.5f, 2.5f))
+            .putFloat("${prefix}stretch_x", transform.stretchX.coerceIn(0.5f, 2.0f))
+            .putFloat("${prefix}stretch_y", transform.stretchY.coerceIn(0.5f, 2.0f))
+            .putFloat("${prefix}offset_x", transform.offsetX.coerceIn(-1f, 1f))
+            .putFloat("${prefix}offset_y", transform.offsetY.coerceIn(-1f, 1f))
+            .putLong(KEY_TRANSFORM_VERSION, System.currentTimeMillis())
+            .apply()
+    }
+
+    fun resetTransform(context: Context, isLandscape: Boolean) {
+        saveTransform(context, isLandscape, VideoTransform())
     }
 
     fun getPortraitName(context: Context): String? = prefs(context).getString(KEY_PORTRAIT_NAME, null)

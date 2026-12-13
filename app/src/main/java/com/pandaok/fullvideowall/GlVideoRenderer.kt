@@ -25,6 +25,7 @@ class GlVideoRenderer {
     private var aPosLoc = 0
     private var aTexLoc = 0
     private var uScaleLoc = 0
+    private var uOffsetLoc = 0
     private var uTexMatrixLoc = 0
     private var uBrightnessLoc = 0
 
@@ -91,6 +92,7 @@ class GlVideoRenderer {
         aPosLoc = GLES20.glGetAttribLocation(program, "aPosition")
         aTexLoc = GLES20.glGetAttribLocation(program, "aTexCoord")
         uScaleLoc = GLES20.glGetUniformLocation(program, "uScale")
+        uOffsetLoc = GLES20.glGetUniformLocation(program, "uOffset")
         uTexMatrixLoc = GLES20.glGetUniformLocation(program, "uTexMatrix")
         uBrightnessLoc = GLES20.glGetUniformLocation(program, "uBrightness")
 
@@ -126,7 +128,12 @@ class GlVideoRenderer {
         }
     }
 
-    fun drawFrame(updateTexImage: Boolean, zoom: Float, brightness: Float) {
+    fun drawFrame(
+        updateTexImage: Boolean,
+        userTransform: VideoTransform,
+        effectZoom: Float,
+        brightness: Float
+    ) {
         if (eglDisplay == EGL14.EGL_NO_DISPLAY || eglSurface == EGL14.EGL_NO_SURFACE || program == 0) return
         if (!EGL14.eglMakeCurrent(eglDisplay, eglSurface, eglSurface, eglContext)) return
 
@@ -144,9 +151,17 @@ class GlVideoRenderer {
         GLES20.glClearColor(0f, 0f, 0f, 1f)
         GLES20.glClear(GLES20.GL_COLOR_BUFFER_BIT)
 
-        val crop = VideoCropMath.computeCenterCrop(videoWidth, videoHeight, surfaceWidth, surfaceHeight)
+        val rt = VideoCropMath.computeRenderTransform(
+            videoWidth = videoWidth,
+            videoHeight = videoHeight,
+            surfaceWidth = surfaceWidth,
+            surfaceHeight = surfaceHeight,
+            user = userTransform,
+            effectZoom = effectZoom
+        )
         GLES20.glUseProgram(program)
-        GLES20.glUniform2f(uScaleLoc, crop.scaleX * zoom, crop.scaleY * zoom)
+        GLES20.glUniform2f(uScaleLoc, rt.scaleX, rt.scaleY)
+        GLES20.glUniform2f(uOffsetLoc, rt.offsetX, rt.offsetY)
         GLES20.glUniformMatrix4fv(uTexMatrixLoc, 1, false, texMatrix, 0)
         GLES20.glUniform1f(uBrightnessLoc, brightness.coerceIn(0f, 1f))
 
@@ -237,7 +252,6 @@ class GlVideoRenderer {
     }
 
     companion object {
-        // x, y, u, v
         private val QUAD_DATA = floatArrayOf(
             -1f, -1f, 0f, 0f,
              1f, -1f, 1f, 0f,
@@ -249,10 +263,11 @@ class GlVideoRenderer {
             attribute vec2 aPosition;
             attribute vec2 aTexCoord;
             uniform vec2 uScale;
+            uniform vec2 uOffset;
             uniform mat4 uTexMatrix;
             varying vec2 vTexCoord;
             void main() {
-                gl_Position = vec4(aPosition * uScale, 0.0, 1.0);
+                gl_Position = vec4(aPosition * uScale + uOffset, 0.0, 1.0);
                 vTexCoord = (uTexMatrix * vec4(aTexCoord, 0.0, 1.0)).xy;
             }
         """

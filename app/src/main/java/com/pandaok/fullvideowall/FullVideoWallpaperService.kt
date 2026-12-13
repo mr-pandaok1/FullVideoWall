@@ -33,6 +33,7 @@ class FullVideoWallpaperService : WallpaperService() {
         private var hasFrame = false
         private var currentFilePath: String? = null
         private var currentFileModified = 0L
+        private var currentTransform = VideoTransform()
 
         private var activeTransition: TransitionKind? = null
         private var transitionStartMs = 0L
@@ -41,7 +42,12 @@ class FullVideoWallpaperService : WallpaperService() {
             override fun run() {
                 if (!visible || !hasFrame) return
                 val state = currentTransitionState()
-                renderer?.drawFrame(updateTexImage = false, zoom = state.zoom, brightness = state.brightness)
+                renderer?.drawFrame(
+                    updateTexImage = false,
+                    userTransform = currentTransform,
+                    effectZoom = state.zoom,
+                    brightness = state.brightness
+                )
                 if (state.active) {
                     glHandler?.postDelayed(this, 16L)
                 }
@@ -61,8 +67,23 @@ class FullVideoWallpaperService : WallpaperService() {
         }
 
         private val prefsListener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
-            if (key == VideoPrefs.KEY_CONFIG_VERSION) {
-                glHandler?.post { reloadVideoIfNeeded(forceReload = true) }
+            when (key) {
+                VideoPrefs.KEY_CONFIG_VERSION -> glHandler?.post {
+                    refreshTransform()
+                    reloadVideoIfNeeded(forceReload = true)
+                }
+                VideoPrefs.KEY_TRANSFORM_VERSION -> glHandler?.post {
+                    refreshTransform()
+                    if (hasFrame) {
+                        val state = currentTransitionState()
+                        renderer?.drawFrame(
+                            updateTexImage = false,
+                            userTransform = currentTransform,
+                            effectZoom = state.zoom,
+                            brightness = state.brightness
+                        )
+                    }
+                }
             }
         }
 
@@ -88,7 +109,12 @@ class FullVideoWallpaperService : WallpaperService() {
                     glHandler?.post {
                         hasFrame = true
                         val state = currentTransitionState()
-                        renderer?.drawFrame(updateTexImage = true, zoom = state.zoom, brightness = state.brightness)
+                        renderer?.drawFrame(
+                            updateTexImage = true,
+                            userTransform = currentTransform,
+                            effectZoom = state.zoom,
+                            brightness = state.brightness
+                        )
                     }
                 }
                 val frame = holder.surfaceFrame
@@ -97,6 +123,7 @@ class FullVideoWallpaperService : WallpaperService() {
                     surfaceHeight = frame.height()
                     r.setSurfaceSize(surfaceWidth, surfaceHeight)
                 }
+                refreshTransform()
                 r.drawBlank()
                 reloadVideoIfNeeded(forceReload = true)
             }
@@ -108,10 +135,16 @@ class FullVideoWallpaperService : WallpaperService() {
                 surfaceWidth = width
                 surfaceHeight = height
                 renderer?.setSurfaceSize(width, height)
+                refreshTransform()
                 reloadVideoIfNeeded(forceReload = false)
                 if (hasFrame) {
                     val state = currentTransitionState()
-                    renderer?.drawFrame(updateTexImage = false, zoom = state.zoom, brightness = state.brightness)
+                    renderer?.drawFrame(
+                        updateTexImage = false,
+                        userTransform = currentTransform,
+                        effectZoom = state.zoom,
+                        brightness = state.brightness
+                    )
                 } else {
                     renderer?.drawBlank()
                 }
@@ -123,6 +156,7 @@ class FullVideoWallpaperService : WallpaperService() {
             glHandler?.post {
                 visible = isVisible
                 if (isVisible) {
+                    refreshTransform()
                     reloadVideoIfNeeded(forceReload = false)
                     try {
                         mediaPlayer?.takeIf { !it.isPlaying }?.start()
@@ -132,7 +166,14 @@ class FullVideoWallpaperService : WallpaperService() {
                         startTransition(TransitionKind.WAKE)
                     } else {
                         activeTransition = null
-                        if (hasFrame) renderer?.drawFrame(updateTexImage = false, zoom = 1f, brightness = 1f)
+                        if (hasFrame) {
+                            renderer?.drawFrame(
+                                updateTexImage = false,
+                                userTransform = currentTransform,
+                                effectZoom = 1f,
+                                brightness = 1f
+                            )
+                        }
                     }
                 } else {
                     glHandler?.removeCallbacks(transitionTick)
@@ -175,6 +216,11 @@ class FullVideoWallpaperService : WallpaperService() {
             glThread?.quitSafely()
             glThread = null
             glHandler = null
+        }
+
+        private fun refreshTransform() {
+            val isLandscape = surfaceWidth > surfaceHeight
+            currentTransform = VideoPrefs.getTransform(applicationContext, isLandscape)
         }
 
         private fun startTransition(kind: TransitionKind) {
@@ -225,7 +271,6 @@ class FullVideoWallpaperService : WallpaperService() {
                     isLooping = true
                     setVolume(0f, 0f)
                     setOnVideoSizeChangedListener { _, w, h ->
-                        // Only fallback when metadata dimensions were unavailable
                         if (metaW <= 0 || metaH <= 0) {
                             glHandler?.post { renderer?.setVideoSize(w, h) }
                         }

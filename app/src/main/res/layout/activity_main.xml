@@ -15,7 +15,7 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="12dp"
+            android:layout_marginTop="8dp"
             android:text="FullVideoWall"
             android:textColor="#FFFFFF"
             android:textSize="26sp"
@@ -24,16 +24,16 @@
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:layout_marginTop="6dp"
-            android:layout_marginBottom="20dp"
-            android:text="Hình nền video tự động full màn dọc &amp; ngang (center-crop), hỗ trợ Màn hình khóa + Màn hình chính."
+            android:layout_marginTop="4dp"
+            android:layout_marginBottom="16dp"
+            android:text="Hình nền video dọc &amp; ngang — căn chỉnh Zoom, kéo giãn và vị trí trực tiếp."
             android:textColor="#9AA4B2"
-            android:textSize="14sp" />
+            android:textSize="13sp" />
 
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="14dp"
+            android:layout_marginBottom="12dp"
             app:cardBackgroundColor="#181C24"
             app:cardCornerRadius="16dp"
             app:strokeColor="#262C38"
@@ -50,15 +50,15 @@
                     android:layout_height="wrap_content"
                     android:text="1. Video chính (Dọc / Mặc định)"
                     android:textColor="#FFFFFF"
-                    android:textSize="16sp"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvPortraitStatus"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:layout_marginBottom="12dp"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="10dp"
                     android:text="Chưa chọn video"
                     android:textColor="#9AA4B2"
                     android:textSize="13sp" />
@@ -75,7 +75,7 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="14dp"
+            android:layout_marginBottom="12dp"
             app:cardBackgroundColor="#181C24"
             app:cardCornerRadius="16dp"
             app:strokeColor="#262C38"
@@ -92,16 +92,16 @@
                     android:layout_height="wrap_content"
                     android:text="2. Video ngang (Tùy chọn)"
                     android:textColor="#FFFFFF"
-                    android:textSize="16sp"
+                    android:textSize="15sp"
                     android:textStyle="bold" />
 
                 <TextView
                     android:id="@+id/tvLandscapeStatus"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="6dp"
-                    android:layout_marginBottom="12dp"
-                    android:text="Chưa chọn — khi xoay ngang sẽ tự phóng to full màn từ video chính"
+                    android:layout_marginTop="4dp"
+                    android:layout_marginBottom="10dp"
+                    android:text="Chưa chọn — khi xoay ngang sẽ tự phóng to từ video chính"
                     android:textColor="#9AA4B2"
                     android:textSize="13sp" />
 
@@ -135,7 +135,205 @@
         <com.google.android.material.card.MaterialCardView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_marginBottom="20dp"
+            android:layout_marginBottom="12dp"
+            app:cardBackgroundColor="#181C24"
+            app:cardCornerRadius="16dp"
+            app:strokeColor="#262C38"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:padding="16dp">
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center_vertical"
+                    android:orientation="horizontal">
+
+                    <TextView
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="3. Căn chỉnh hiển thị"
+                        android:textColor="#FFFFFF"
+                        android:textSize="15sp"
+                        android:textStyle="bold" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnResetTransform"
+                        style="@style/Widget.Material3.Button.TextButton"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:minHeight="36dp"
+                        android:text="Đặt lại" />
+                </LinearLayout>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:layout_marginBottom="12dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnModePortrait"
+                        style="@style/Widget.Material3.Button.TonalButton"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_weight="1"
+                        android:text="Chế độ Dọc"
+                        android:textSize="13sp"
+                        app:cornerRadius="10dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/btnModeLandscape"
+                        style="@style/Widget.Material3.Button.OutlinedButton"
+                        android:layout_width="0dp"
+                        android:layout_height="40dp"
+                        android:layout_marginStart="8dp"
+                        android:layout_weight="1"
+                        android:text="Chế độ Ngang"
+                        android:textSize="13sp"
+                        app:cornerRadius="10dp" />
+                </LinearLayout>
+
+                <FrameLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="8dp">
+
+                    <FrameLayout
+                        android:id="@+id/previewContainer"
+                        android:layout_width="150dp"
+                        android:layout_height="280dp"
+                        android:layout_gravity="center_horizontal"
+                        android:background="#050608"
+                        android:clipChildren="true"
+                        android:clipToPadding="true">
+
+                        <ImageView
+                            android:id="@+id/ivPreview"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:contentDescription="Xem trước hình nền"
+                            android:scaleType="matrix" />
+
+                        <TextView
+                            android:id="@+id/tvPreviewEmpty"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="center"
+                            android:gravity="center"
+                            android:padding="12dp"
+                            android:text="Chọn video để xem trước\n(Kéo ngón tay để di chuyển)"
+                            android:textColor="#6B7280"
+                            android:textSize="12sp" />
+                    </FrameLayout>
+                </FrameLayout>
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="10dp"
+                    android:gravity="center"
+                    android:text="Kéo trực tiếp trên khung ảnh để di chuyển, hoặc chỉnh bằng thanh trượt bên dưới"
+                    android:textColor="#7D8796"
+                    android:textSize="11sp" />
+
+                <TextView
+                    android:id="@+id/tvZoomLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Phóng to / Thu nhỏ: 1.00x"
+                    android:textColor="#D1D5DB"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/sliderZoom"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:stepSize="0.01"
+                    android:value="1.0"
+                    android:valueFrom="0.5"
+                    android:valueTo="2.5" />
+
+                <TextView
+                    android:id="@+id/tvStretchXLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Kéo giãn ngang: 1.00x"
+                    android:textColor="#D1D5DB"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/sliderStretchX"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:stepSize="0.01"
+                    android:value="1.0"
+                    android:valueFrom="0.5"
+                    android:valueTo="2.0" />
+
+                <TextView
+                    android:id="@+id/tvStretchYLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Kéo giãn dọc: 1.00x"
+                    android:textColor="#D1D5DB"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/sliderStretchY"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:stepSize="0.01"
+                    android:value="1.0"
+                    android:valueFrom="0.5"
+                    android:valueTo="2.0" />
+
+                <TextView
+                    android:id="@+id/tvOffsetXLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Vị trí trái / phải: 0%"
+                    android:textColor="#D1D5DB"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/sliderOffsetX"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:stepSize="0.01"
+                    android:value="0.0"
+                    android:valueFrom="-1.0"
+                    android:valueTo="1.0" />
+
+                <TextView
+                    android:id="@+id/tvOffsetYLabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Vị trí lên / xuống: 0%"
+                    android:textColor="#D1D5DB"
+                    android:textSize="13sp" />
+
+                <com.google.android.material.slider.Slider
+                    android:id="@+id/sliderOffsetY"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:stepSize="0.01"
+                    android:value="0.0"
+                    android:valueFrom="-1.0"
+                    android:valueTo="1.0" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
+
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="16dp"
             app:cardBackgroundColor="#181C24"
             app:cardCornerRadius="16dp"
             app:strokeColor="#262C38"
@@ -167,7 +365,7 @@
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
-                        android:text="Zoom nhẹ + Fade mượt từ đen khi bật sáng màn hình khóa và khi mở khóa vào màn hình chính"
+                        android:text="Zoom nhẹ + Fade mượt từ đen khi bật sáng màn khóa và mở khóa vào màn chính"
                         android:textColor="#9AA4B2"
                         android:textSize="12sp" />
                 </LinearLayout>
