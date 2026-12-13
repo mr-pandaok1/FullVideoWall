@@ -11,13 +11,34 @@ android {
         applicationId = "com.pandaok.fullvideowall"
         minSdk = 26
         targetSdk = 35
-        versionCode = 2
-        versionName = "1.1.0"
+        versionCode = 3
+        versionName = "1.1.1"
+    }
+
+    signingConfigs {
+        val ksPath = System.getenv("KEYSTORE_FILE")
+        if (!ksPath.isNullOrBlank() && file(ksPath).exists()) {
+            create("shared") {
+                storeFile = file(ksPath)
+                storePassword = System.getenv("KEYSTORE_PASSWORD")
+                keyAlias = System.getenv("KEY_ALIAS")
+                keyPassword = System.getenv("KEY_PASSWORD")
+            }
+        }
     }
 
     buildTypes {
+        val sharedSigning = signingConfigs.findByName("shared")
+        debug {
+            if (sharedSigning != null) {
+                signingConfig = sharedSigning
+            }
+        }
         release {
             isMinifyEnabled = false
+            if (sharedSigning != null) {
+                signingConfig = sharedSigning
+            }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
